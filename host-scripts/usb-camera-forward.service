@@ -1,0 +1,14 @@
+[Unit]
+Description=Reenvio por USB (adb) de la camara del movil hacia Klipper/Fluidd
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+ExecStartPre=-/usr/bin/adb start-server
+ExecStart=/bin/bash -c '/usr/bin/adb wait-for-device; while true; do /usr/bin/adb forward tcp:8080 tcp:8080 && sleep 5 || sleep 2; done'
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
