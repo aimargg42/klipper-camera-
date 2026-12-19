@@ -33,10 +33,21 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Install required SDK packages (using preinstalled Android SDK)
+      - name: Locate sdkmanager and add it to PATH
         run: |
           set -e
           echo "ANDROID_HOME detectado en: $ANDROID_HOME"
+          SDKMANAGER_BIN=$(find "$ANDROID_HOME" -type f -name "sdkmanager" 2>/dev/null | head -n 1)
+          if [ -z "$SDKMANAGER_BIN" ]; then
+            echo "No se encontro sdkmanager dentro de ANDROID_HOME."
+            exit 1
+          fi
+          echo "sdkmanager encontrado en: $SDKMANAGER_BIN"
+          dirname "$SDKMANAGER_BIN" >> "$GITHUB_PATH"
+
+      - name: Install required SDK packages
+        run: |
+          set -e
           yes | sdkmanager --licenses || true
           sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
@@ -50,3 +61,6 @@ jobs:
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
+        with:
+          name: usbcam-klipper-debug-apk
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
